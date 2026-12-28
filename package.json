@@ -1,0 +1,30 @@
+{
+  "name": "@mouleeshvishnu/reflow-trace",
+  "version": "0.1.0-dev.0",
+  "description": "Locate reflow regressions in Playwright tests",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "types": "./dist/index.d.ts",
+    "import": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "biome check src tests playwright.config.ts && tsc --noEmit --strict --target es2022 --module nodenext tests/*.ts playwright.config.ts",
+    "test": "playwright test",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.50 <2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

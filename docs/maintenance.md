@@ -1,0 +1,23 @@
+# Maintenance roadmap
+
+## 1. Foundation
+
+The source includes browser fixtures, package build, contributor guidance and CI configuration. After the first push, verify Actions and Issues are enabled, enable private vulnerability reporting and Dependabot alerts, and check the Verify job on main. Require passing checks once the job is registered. Keep workflow permissions read-only. Test the package in a separate project before seeking approval for the first release.
+
+## 2. Real-world validation
+
+Invite willing component authors to run a sweep against a checkout, navigation menu or translated form. Ask which selector helped, what was missed and whether a warning was intentional. Request a reduced public fixture with permission. Reproduce the highest impact problem in each engine and pair the fix with a regression test. Record unresolved cases and follow up with the reporter. Avoid collecting private screenshots.
+
+## 3. Community maintenance
+
+Weekly, review new issues, open changes, CI failures, dependency alerts and stale requests. Handle security reports privately as soon as received. Label confirmed defects, documentation gaps and requests needing reproduction. Prioritize content loss over cosmetic diagnostics. Explain decisions and close duplicates with a link.
+
+For each incoming change, read the diff including workflows and lockfiles. Check the original problem and test both failing and passing layouts. Request focused revisions, acknowledge authors and verify the merged result. Never run untrusted changes with secrets. Review dependency updates for advisories, changelogs and browser version drift. Retest before merging.
+
+## 4. Maturity
+
+Keep a public changelog and documented compatibility matrix. Before a release, compare exported declarations, defaults, report fields and selector semantics. Document migrations and deprecate before removing APIs. Use semantic versioning, flag breaking changes explicitly during 0.x and reserve 1.0 for a stable contract.
+
+Run Verify manually and inspect its package artifact. Install in a clean consumer, run the examples, review included files and draft notes with known limitations. Obtain explicit owner approval before tagging or publishing. After publication, verify installation and monitor regressions. For a bad release, document affected versions and prepare a corrective patch.
+
+Track public integrations, downstream bug reports, review decisions and resolved cases with links. Distinguish experiments from sustained usage. Revisit project scope monthly against actual feedback and available maintainer time.
