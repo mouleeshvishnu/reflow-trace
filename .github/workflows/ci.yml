@@ -24,6 +24,12 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
       - run: npm audit --audit-level=high
+      - name: Validate Swagger UI and Docsify
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm ci --prefix validation --ignore-scripts
+          sh validation/fetch.sh
+          npm test --prefix validation
       - run: npm pack
       - name: Test the packed library in a clean project
         run: |

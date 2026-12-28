@@ -30,7 +30,14 @@ for (const dir of ["ltr", "rtl"])
 		const rows = await traceReflow(page, { widths: [320, 320, 400] });
 		expect(rows).toEqual([
 			{ kind: "document", width: 320, selector: "html", pixels: 40 },
-			{ kind: "candidate", width: 320, selector: "#header", pixels: 40 },
+			{
+				kind: "candidate",
+				width: 320,
+				selector: "#header",
+				pixels: 40,
+				source: "box",
+				edge: dir === "rtl" ? "left" : "right",
+			},
 		]);
 		expect(page.viewportSize()).toEqual(before);
 		await expect(
@@ -67,4 +74,58 @@ test("restores the viewport after errors", async ({ page }) => {
 	expect(page.viewportSize()).toEqual(before);
 	await expect(traceReflow(page, { ignore: "[" })).rejects.toThrow();
 	expect(page.viewportSize()).toEqual(before);
+});
+
+test("identifies direct text without exposing content or blaming a scroller", async ({
+	page,
+}) => {
+	await page.setContent(`<!doctype html><style>body{margin:0}p{white-space:nowrap;font:24px monospace}</style>
+ <section style="overflow:auto"><p>private${"X".repeat(80)}</p></section>
+ <article><p id="label">private${"X".repeat(80)}</p></article>`);
+	const options = { widths: [320] };
+	const rows = await traceReflow(page, options);
+	expect(rows).toHaveLength(2);
+	expect(rows[1]).toMatchObject({
+		kind: "candidate",
+		selector: "#label",
+		edge: "right",
+		source: "text",
+	});
+	expect(formatFindings(rows)).toContain("candidate (text, right)");
+	expect(JSON.stringify(rows)).not.toContain("private");
+	await page.addStyleTag({
+		content: "#label {white-space:normal;overflow-wrap:anywhere}",
+	});
+	await assertReflow(page, options);
+});
+
+test("outermost keeps deeper spills, opposite edges and independent clipping", async ({
+	page,
+}) => {
+	await page.setContent(`<!doctype html><body style="margin:0">
+ <div id="outer" style="width:400px">
+ <div id="same" style="overflow:hidden"><div style="width:600px">clip</div></div>
+ <div id="more" style="width:480px">more</div>
+ <div id="left" style="width:100px;transform:translateX(-40px)">left</div>
+ </div>`);
+	const options = { widths: [320], checkText: "#same" };
+	const all = await traceReflow(page, options);
+	expect(
+		all.filter((row) => row.kind === "candidate").map((row) => row.selector),
+	).toEqual(["#outer", "#same", "#more", "#left"]);
+	const compact = await traceReflow(page, {
+		...options,
+		candidates: "outermost",
+	});
+	expect(
+		compact
+			.filter((row) => row.kind === "candidate")
+			.map((row) => row.selector),
+	).toEqual(["#outer", "#more", "#left"]);
+	expect(compact).toContainEqual({
+		width: 320,
+		kind: "clipped",
+		selector: "#same",
+		pixels: 200,
+	});
 });

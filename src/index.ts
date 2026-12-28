@@ -3,6 +3,8 @@ import type { Page } from "@playwright/test";
 export interface Options {
 	widths?: readonly number[];
 	tolerance?: number;
+	/** Collapse descendants that spill no farther than an ancestor on the same edge. */
+	candidates?: "all" | "outermost";
 	/** CSS selector for text containers where horizontal clipping is unwanted. */
 	checkText?: string;
 	/** Exclude matching elements and descendants from diagnostic candidates. */
@@ -15,11 +17,17 @@ export interface Finding {
 	kind: "document" | "candidate" | "clipped";
 	selector: string;
 	pixels: number;
+	/** Candidate details, measured against physical viewport edges. */
+	edge?: "left" | "right" | "both";
+	source?: "box" | "text";
 }
 
 export function formatFindings(findings: readonly Finding[]): string {
 	return findings
-		.map((f) => `${f.width}px | ${f.kind} | ${f.selector} | +${f.pixels}px`)
+		.map((f) => {
+			const detail = f.source && f.edge ? ` (${f.source}, ${f.edge})` : "";
+			return `${f.width}px | ${f.kind}${detail} | ${f.selector} | +${f.pixels}px`;
+		})
 		.join("\n");
 }
 
@@ -30,6 +38,7 @@ export async function traceReflow(
 	const {
 		widths = [320, 375, 768, 1024],
 		tolerance = 1,
+		candidates = "all",
 		checkText,
 		ignore,
 		ready,
@@ -41,6 +50,8 @@ export async function traceReflow(
 		throw new RangeError("Supply integer widths from 1 to 16384");
 	if (!Number.isFinite(tolerance) || tolerance < 0)
 		throw new RangeError("Expected a finite nonnegative tolerance");
+	if (candidates !== "all" && candidates !== "outermost")
+		throw new TypeError("Expected candidates to be all or outermost");
 	const original = page.viewportSize();
 	if (!original)
 		throw new Error("Reflow Trace requires a fixed Playwright viewport");
@@ -50,7 +61,7 @@ export async function traceReflow(
 			await page.setViewportSize({ width, height: original.height });
 			await ready?.(page, width);
 			const result = await page.evaluate(
-				async ({ width, tolerance, checkText, ignore }) => {
+				async ({ width, tolerance, checkText, ignore, candidates }) => {
 					await document.fonts.ready;
 					await new Promise<void>((resolve) =>
 						requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -100,6 +111,9 @@ export async function traceReflow(
 						}
 						return parts.join(" > ");
 					}
+					// Elements arrive in document order, so every ancestor has already been measured.
+					const reported = new Map<Element, { left: number; right: number }>();
+					const range = document.createRange();
 					for (const node of nodes) {
 						if (ignore && node.closest(ignore)) continue;
 						const rect = node.getBoundingClientRect();
@@ -119,9 +133,28 @@ export async function traceReflow(
 								pixels: clipped,
 							});
 						if (excess <= tolerance || style.position === "fixed") continue;
-						const spill = Math.max(rect.right - limit, -rect.left);
+						let left = -rect.left;
+						let right = rect.right - limit;
+						let source: "box" | "text" = "box";
+						// A long word may escape a block without expanding its border box.
+						// Inspect direct text only, never descendant copy or a contained scroll area.
+						if (style.overflowX === "visible" && clipped > tolerance) {
+							for (const child of node.childNodes) {
+								if (child.nodeType !== Node.TEXT_NODE) continue;
+								range.selectNodeContents(child);
+								const bounds = range.getBoundingClientRect();
+								if (!bounds.width || !bounds.height) continue;
+								if (
+									Math.max(-bounds.left, bounds.right - limit) >
+									Math.max(left, right, tolerance)
+								)
+									source = "text";
+								left = Math.max(left, -bounds.left);
+								right = Math.max(right, bounds.right - limit);
+							}
+						}
+						const spill = Math.max(left, right);
 						if (spill <= tolerance) continue;
-						// Contained scrolling regions (e.g. tables) can legitimately exceed the viewport.
 						let contained = false;
 						for (
 							let parent = node.parentElement;
@@ -136,18 +169,35 @@ export async function traceReflow(
 								contained = true;
 								break;
 							}
+							const outer = reported.get(parent);
+							if (
+								outer &&
+								left <= Math.max(outer.left, 0) + tolerance &&
+								right <= Math.max(outer.right, 0) + tolerance
+							) {
+								contained = true;
+								break;
+							}
 						}
-						if (!contained)
-							rows.push({
-								width,
-								kind: "candidate",
-								selector: path(node),
-								pixels: Math.ceil(spill),
-							});
+						if (contained) continue;
+						if (candidates === "outermost") reported.set(node, { left, right });
+						rows.push({
+							width,
+							kind: "candidate",
+							selector: path(node),
+							pixels: Math.ceil(spill),
+							source,
+							edge:
+								left > tolerance
+									? right > tolerance
+										? "both"
+										: "left"
+									: "right",
+						});
 					}
 					return rows;
 				},
-				{ width, tolerance, checkText, ignore },
+				{ width, tolerance, checkText, ignore, candidates },
 			);
 			findings.push(...result);
 		}
