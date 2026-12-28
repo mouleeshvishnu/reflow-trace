@@ -1,0 +1,12 @@
+{
+	"name": "reflow-trace-validation",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "node projects.mjs"
+	},
+	"dependencies": {
+		"docsify": "5.1.0",
+		"swagger-ui-dist": "5.36.0"
+	}
+}

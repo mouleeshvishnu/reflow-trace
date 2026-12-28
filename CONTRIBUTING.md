@@ -11,6 +11,8 @@ npm test
 npm pack --dry-run
 ```
 
+For release validation, also run the [project integrations](docs/validation.md). Their dependencies are isolated from the published package.
+
 Start with a minimal offline fixture in tests/trace.spec.ts. Show the failure and a corrected layout. Include intentional scrolling as a control when changing detection. Run a single engine with npm test -- --project=firefox. Use npx biome check --write src tests playwright.config.ts for formatting.
 
 The Node layer in src/index.ts validates options, controls sequential resizing and restores dimensions. Its page.evaluate callback must be self-contained. Keep layout reads together and avoid mutating the DOM. The full body scan runs only on document overflow. Prefer small focused pull requests explaining developer impact, compatibility, test results and any documentation changes. Remove private app data from reports.

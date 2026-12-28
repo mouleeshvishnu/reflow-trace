@@ -1,6 +1,6 @@
 {
   "name": "@mouleeshvishnu/reflow-trace",
-  "version": "0.1.0-dev.0",
+  "version": "0.1.0",
   "description": "Locate reflow regressions in Playwright tests",
   "type": "module",
   "license": "MIT",
@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "build": "tsc",
-    "lint": "biome check src tests playwright.config.ts && tsc -p tsconfig.test.json",
+    "lint": "biome check validation/projects.mjs src tests playwright.config.ts && tsc -p tsconfig.test.json",
     "test": "playwright test",
     "prepack": "npm run build"
   },
@@ -26,5 +26,18 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "typescript": "^7.1.2"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mouleeshvishnu/reflow-trace.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mouleeshvishnu/reflow-trace/issues"
+  },
+  "keywords": [
+    "playwright",
+    "reflow",
+    "accessibility",
+    "responsive-design"
+  ]
 }

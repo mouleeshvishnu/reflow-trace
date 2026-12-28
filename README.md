@@ -4,17 +4,17 @@ Find the element that makes a page scroll sideways at phone widths. Add one asse
 
 ```text
 320px | document | html | +40px
-320px | candidate | #header | +40px
+320px | candidate (box, right) | #header | +40px
 ```
 
 The page needs 40 extra CSS pixels. Inspect the header for a minimum width or a flex child that cannot shrink. Try wrapping its actions and rerun the same test.
 
 ## Install from source
 
-Development preview for ESM projects. No registry release yet. Use Node 22 and npm. From this checkout run `npm ci` then `npm pack`. In your application install the resulting archive and Playwright.
+For ESM projects, use the source checkout or a locally built package. Use Node 22 and npm. From this checkout run `npm ci` then `npm pack`. In your application install the resulting archive and Playwright.
 
 ```sh
-npm install -D @playwright/test /path/to/mouleeshvishnu-reflow-trace-0.1.0-dev.0.tgz
+npm install -D @playwright/test /path/to/mouleeshvishnu-reflow-trace-0.1.0.tgz
 npx playwright install chromium
 ```
 
@@ -28,6 +28,7 @@ test('checkout still fits with long labels', async ({ page }) => {
   await page.goto('/checkout')
   await assertReflow(page, {
     widths: [320, 375, 768],
+    candidates: 'outermost',
     checkText: '[data-essential-label]',
     ready: async page => {
       await page.getByRole('button', { name: 'Pay' }).waitFor()
@@ -38,9 +39,15 @@ test('checkout still fits with long labels', async ({ page }) => {
 
 Run `npx playwright test tests/reflow.spec.ts`. Replace the route and button with your own. For an instant offline example see [the browser tests](tests/trace.spec.ts).
 
+## Reading a large report
+
+When a wide table pushes every row past the same edge, set `candidates` to `'outermost'`. This reduced 20 candidate rows to one in our [Swagger UI test](docs/validation.md). A child spilling farther or across the opposite edge can still appear. The default `'all'` keeps the full list.
+
+A `candidate (text, right)` points to the element containing text that extends past the viewport. Check long names, URLs and identifiers for available wrap points. Try `overflow-wrap: anywhere` where splitting a word is acceptable. A hidden ancestor can clip text without making the page scroll. In that case, target the clipping container with `checkText`.
+
 ## API
 
-- `traceReflow(page, options?)` returns a promise for an array of findings. Each contains width, kind, selector and pixels. Use `formatFindings(rows)` for plain text or attach JSON to your test report.
+- `traceReflow(page, options?)` returns a promise for an array of findings. Each contains width, kind, selector and pixels. Candidates also carry source (box or text) and the physical edge (left, right or both). Use `formatFindings(rows)` for plain text or attach JSON to your test report.
 - `assertReflow(page, options?)` throws on findings. Both functions propagate browser and CSS selector errors.
 - `widths` defaults to 320, 375, 768 and 1024 CSS pixels. Integer range 1–16384. Duplicate widths run once. Use a fixed desktop viewport, a standards-mode document and horizontal writing. Start at horizontal scroll position zero.
 - `tolerance` ignores differences up to 1 CSS pixel by default. Set 0 for strict checks.
@@ -50,7 +57,7 @@ Run `npx playwright test tests/reflow.spec.ts`. Replace the route and button wit
 
 ## Interpretation and limits
 
-A document finding measures root scroll width minus client width. Candidates are visible boxes crossing either edge during that failure. Nested scrolling or clipping containers and fixed subtrees are filtered from candidates. Multiple boxes can describe the same problem. Pseudo-elements can cause overflow without any candidate. Selectors assume unique IDs. Reports can contain IDs, so redact sensitive identifiers before sharing.
+A document finding measures root scroll width minus client width. Candidates are visible boxes or direct text crossing either edge during that failure. Candidate distances round up and can differ by a pixel from the document measurement. Text is measured with DOM ranges on visibly overflowing containers. Reports omit text content. Nested scrolling or clipping containers and fixed subtrees are filtered from candidates. Multiple boxes can describe the same problem. Pseudo-elements can cause overflow without any candidate. Selectors assume unique IDs. Reports can contain IDs, so redact sensitive identifiers before sharing.
 
 This is a regression signal for [WCAG reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Manually verify zoom, reading order, keyboard access, content loss and exceptions such as maps. Hidden offscreen content, vertical clipping, frames and shadow trees need separate checks. A passing run cannot certify compliance.
 
