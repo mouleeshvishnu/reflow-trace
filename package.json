@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "build": "tsc",
-    "lint": "biome check src tests playwright.config.ts && tsc --noEmit --strict --target es2022 --module nodenext tests/*.ts playwright.config.ts",
+    "lint": "biome check src tests playwright.config.ts && tsc -p tsconfig.test.json",
     "test": "playwright test",
     "prepack": "npm run build"
   },
