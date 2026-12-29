@@ -2,7 +2,9 @@
 
 ## 1. Foundation
 
-The source includes browser fixtures, package build, contributor guidance and CI configuration. After the first push, verify Actions and Issues are enabled, enable private vulnerability reporting and Dependabot alerts, and check the Verify job on main. Require passing checks once the job is registered. Keep workflow permissions read-only. Test the package in a separate project before seeking approval for the first release.
+[v0.1.0](https://github.com/mouleeshvishnu/reflow-trace/releases/tag/v0.1.0) shipped on 2026-12-29 from commit `eec98f2`. The [release checks](https://github.com/mouleeshvishnu/reflow-trace/actions/runs/52352664728) covered the library, installed package, Swagger UI and Docsify. The public downloads matched the reviewed package and checksum. The release example passed in a clean Chromium project.
+
+Keep the Verify workflow read-only. Limit release write permissions to the manual staging job. Review private vulnerability reporting, Dependabot alerts and required status checks in repository settings.
 
 ## 2. Real-world validation
 

@@ -9,14 +9,20 @@ Find the element that makes a page scroll sideways at phone widths. Add one asse
 
 The page needs 40 extra CSS pixels. Inspect the header for a minimum width or a flex child that cannot shrink. Try wrapping its actions and rerun the same test.
 
-## Install from source
+## Install v0.1.0
 
-For ESM projects, use the source checkout or a locally built package. Use Node 22 and npm. From this checkout run `npm ci` then `npm pack`. In your application install the resulting archive and Playwright.
+Use Node 22 and npm in an ESM project. Download the [package](https://github.com/mouleeshvishnu/reflow-trace/releases/download/v0.1.0/mouleeshvishnu-reflow-trace-0.1.0.tgz) and [SHA256SUMS](https://github.com/mouleeshvishnu/reflow-trace/releases/download/v0.1.0/SHA256SUMS) into the same directory. Verify the archive before installing it.
 
 ```sh
-npm install -D @playwright/test /path/to/mouleeshvishnu-reflow-trace-0.1.0.tgz
+# Linux. On macOS use shasum -a 256 -c SHA256SUMS
+sha256sum -c SHA256SUMS
+npm install -D @playwright/test ./mouleeshvishnu-reflow-trace-0.1.0.tgz
 npx playwright install chromium
 ```
+
+The [release notes](https://github.com/mouleeshvishnu/reflow-trace/releases/tag/v0.1.0) include a standalone example. To build from a checkout instead, run `npm ci` and `npm pack` in the repository and install the resulting archive in your app.
+
+## Test an existing page
 
 Save as `tests/reflow.spec.ts` in an ESM project with a Playwright baseURL.
 
