@@ -5,3 +5,4 @@ playwright-report/
 *.tgz
 .env*
 validation/fixtures/
+playground/engine.js

@@ -1,5 +1,7 @@
 # Reflow Trace
 
+[Try the interactive playground](https://reflow-trace.butteryjoust257.chatgpt.site/) · [Share trial feedback](https://github.com/mouleeshvishnu/reflow-trace/issues/new?template=feedback.yml)
+
 Find the element that makes a page scroll sideways at phone widths. Add one assertion to an existing Playwright test, after opening a menu, translating a screen or loading realistic data. Works with server-rendered HTML and client apps, including React.
 
 ```text
@@ -63,7 +65,7 @@ A `candidate (text, right)` points to the element containing text that extends p
 
 ## Interpretation and limits
 
-A document finding measures root scroll width minus client width. Candidates are visible boxes or direct text crossing either edge during that failure. Candidate distances round up and can differ by a pixel from the document measurement. Text is measured with DOM ranges on visibly overflowing containers. Reports omit text content. Nested scrolling or clipping containers and fixed subtrees are filtered from candidates. Multiple boxes can describe the same problem. Pseudo-elements can cause overflow without any candidate. Selectors assume unique IDs. Reports can contain IDs, so redact sensitive identifiers before sharing.
+A document finding measures root scroll width minus client width. Candidates are visible boxes or direct text crossing either edge during that failure. Candidate distances round up and can differ by a pixel from the document measurement. Text is measured with DOM ranges on visibly overflowing containers. Reports omit text content. Nested scrolling or clipping containers and fixed subtrees are filtered from candidates. Multiple boxes can describe the same problem. Pseudo-elements can cause overflow without any candidate. Repeated IDs fall back to a structural selector. Recheck it after DOM changes. Reports can contain IDs, so redact sensitive identifiers before sharing.
 
 This is a regression signal for [WCAG reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Manually verify zoom, reading order, keyboard access, content loss and exceptions such as maps. Hidden offscreen content, vertical clipping, frames and shadow trees need separate checks. A passing run cannot certify compliance.
 

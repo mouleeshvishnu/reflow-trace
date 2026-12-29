@@ -87,6 +87,18 @@ export async function traceReflow(
 							? document.querySelectorAll("body, body *")
 							: targets;
 					const text = new Set(targets);
+					// Repeated widgets sometimes reuse IDs. Resolve only IDs that uniquely
+					// identify the current node, then fall back to the structural path.
+					const anchors = new Map<string, Element | null>();
+					function uniqueId(node: Element): string | undefined {
+						if (!node.id) return;
+						const selector = `#${CSS.escape(node.id)}`;
+						if (!anchors.has(selector)) {
+							const matches = document.querySelectorAll(selector);
+							anchors.set(selector, matches.length === 1 ? matches[0] : null);
+						}
+						return anchors.get(selector) === node ? selector : undefined;
+					}
 					function path(element: Element): string {
 						const parts: string[] = [];
 						for (
@@ -94,8 +106,9 @@ export async function traceReflow(
 							current;
 							current = current.parentElement
 						) {
-							if (current.id) {
-								parts.unshift(`#${CSS.escape(current.id)}`);
+							const anchor = uniqueId(current);
+							if (anchor) {
+								parts.unshift(anchor);
 								break;
 							}
 							let index = 1;

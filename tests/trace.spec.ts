@@ -129,3 +129,27 @@ test("outermost keeps deeper spills, opposite edges and independent clipping", a
 		pixels: 200,
 	});
 });
+
+test("repeated card IDs do not point to the wrong label or overflowing card", async ({
+	page,
+}) => {
+	await page.setContent(`<!doctype html><main id="trips">
+ <article id="trip"><p id="label">A</p></article>
+ <article id="trip"><p id="label" style="width:420px; white-space:nowrap;overflow:hidden">${"AccountID".repeat(20)}</p></article>
+ </main>`);
+	const findings = await traceReflow(page, { widths: [320], checkText: "p" });
+	expect(findings.map((row) => row.kind)).toEqual([
+		"document",
+		"clipped",
+		"candidate",
+	]);
+	for (const finding of findings.slice(1)) {
+		const match = page.locator(finding.selector);
+		await expect(match).toHaveCount(1);
+		expect(
+			await match.evaluate(
+				(node) => node === document.querySelector("article:nth-child(2) p"),
+			),
+		).toBe(true);
+	}
+});

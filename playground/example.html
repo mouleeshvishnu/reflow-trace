@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Trip preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:#171a30;background:#fff;scrollbar-width:none}
+body::-webkit-scrollbar{display:none}
+#trip{width:100%;margin:auto;max-width:460px}
+.card #trip{width:360px}
+img{display:block;width:100%;height:150px;object-fit:cover}
+section{padding:16px 20px}
+small{color:#5941c6;font-size:12px;letter-spacing:.11em;font-weight:750}
+h3{font-size:24px;letter-spacing:-.05em;margin:5px 0;line-height:1.15}
+p{font-size:14px;color:#5c6176;margin:0;line-height:1.4}
+#label{width:145px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.line{display:flex;align-items:center;gap:8px;color:#55596d;margin-top:14px;font-size:14px}
+.line span{display:inline-flex;align-items:center;gap:5px}.line span+span{margin-left:14px}
+svg{stroke:currentColor;fill:none;stroke-width:1.7;width:16px;height:16px;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<body class="card"><div id="trip"><img src="alpine.svg" alt="Sunset over a mountain lake"><section><small>WEEKEND GUIDE</small><h3 id="destination">Lake Misurina</h3><p id="location">Dolomites, Italy</p>
+<div class="line"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>3 days</span>
+<span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20 12 4l10 16ZM8 11l3 2 3-3 3 3"/></svg>1,754 m</span></div></section></div>
+<style id="patch"></style>
+<script type="module">
+import {traceReflow} from './engine.js'
+window.measure=async(kind,patch)=>{
+ document.body.className=kind
+ document.querySelector('#destination').textContent=kind==='text'?'MisurinaLakesideMountainRetreat':'Lake Misurina'
+ const location=document.querySelector('p')
+ location.id=kind==='clip'?'label':'location'
+ location.textContent=kind==='clip'?'Municipality of Auronzo di Cadore, Italy':'Dolomites, Italy'
+ document.querySelector('#patch').textContent=patch
+ const size={width:innerWidth,height:innerHeight}
+ // A same-origin frame supplies the browser realm for the library's measurement.
+ const page={viewportSize:()=>size,setViewportSize:async()=>{},evaluate:(fn,args)=>fn(args),isClosed:()=>false}
+ const rows=await traceReflow(page,{widths:[size.width],checkText:'#label',candidates:'outermost'})
+ const label=location.getBoundingClientRect()
+ return {rows,height:Math.max(304,document.getElementById('trip').offsetHeight+6),label:{left:label.x,top:label.y,width:label.width,height:label.height}}
+}
+</script></body></html>

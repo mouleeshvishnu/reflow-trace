@@ -1,0 +1,30 @@
+name: Share trial feedback
+description: Tell us what happened when you tried Reflow Trace on a page or in the playground.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Omit site addresses, real customer data, private selectors and credentials. A short description is enough. For security concerns see [SECURITY.md](https://github.com/mouleeshvishnu/reflow-trace/blob/main/SECURITY.md).
+  - type: dropdown
+    id: setting
+    attributes:
+      label: Where did you try it?
+      options:
+        - Interactive playground
+        - Local project
+        - Automated tests or CI
+        - Could not complete installation
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you try and what happened?
+      description: Include the page type, browser and viewport width if known. Did the suggested element help?
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: What would make this check worth keeping?
+      description: Mention any installation friction, missed problems or false alarms.
