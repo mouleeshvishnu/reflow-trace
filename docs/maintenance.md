@@ -21,3 +21,9 @@ Keep a public changelog and documented compatibility matrix. Before a release, c
 Run Verify manually and inspect its package artifact. Install in a clean consumer, run the examples, review included files and draft notes with known limitations. Obtain explicit owner approval before tagging or publishing. After publication, verify installation and monitor regressions. For a bad release, document affected versions and prepare a corrective patch.
 
 Track public integrations, downstream bug reports, review decisions and resolved cases with links. Distinguish experiments from sustained usage. Revisit project scope monthly against actual feedback and available maintainer time.
+
+### Staging reviewed packages
+
+A maintainer can run **Stage draft release assets** on main after reviewing the local package and creating an unpublished GitHub draft targeted at the full commit SHA. Supply the numeric draft ID, the successful manual Verify run ID for that same main commit and the independently computed SHA-256 of the tarball.
+
+The workflow checks the source run, draft and package digest. It uploads the archive and SHA256SUMS without replacing existing files. It never publishes the draft. Verify the GitHub asset digests and release notes before publication. If the candidate has expired, run Verify again and review the resulting build before staging.

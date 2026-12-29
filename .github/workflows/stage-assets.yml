@@ -1,0 +1,68 @@
+name: Stage draft release assets
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: Numeric GitHub release ID of the unpublished draft
+        required: true
+        type: string
+      run_id:
+        description: Successful manual Verify run on main for the draft commit
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the reviewed npm archive
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      DRAFT_ID: ${{ inputs.draft_id }}
+      RUN_ID: ${{ inputs.run_id }}
+      EXPECTED: ${{ inputs.sha256 }}
+    steps:
+      # No checkout, installation or execution of package code in this job.
+      - name: Verify provenance and upload missing files without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT_ID" =~ ^[0-9]+$ && "$RUN_ID" =~ ^[0-9]+$ && "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          api="repos/$GH_REPO"
+          run=$(gh api "$api/actions/runs/$RUN_ID")
+          commit=$(jq -er --arg repo "$GH_REPO" '
+            select(.path == ".github/workflows/ci.yml" and .event == "workflow_dispatch"
+              and .head_branch == "main" and .head_repository.full_name == $repo
+              and .conclusion == "success") | .head_sha' <<<"$run")
+          draft=$(gh api "$api/releases/$DRAFT_ID")
+          tag=$(jq -er --arg sha "$commit" '
+            select(.draft and .target_commitish == $sha) | .tag_name' <<<"$draft")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          pkg="mouleeshvishnu-reflow-trace-${tag#v}.tgz"
+          gh run download "$RUN_ID" --name candidate --dir package
+          cd package
+          [[ -f "$pkg" && ! -L "$pkg" && ! -e SHA256SUMS && ! -L SHA256SUMS ]]
+          printf '%s  %s\n' "$EXPECTED" "$pkg" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          for file in "$pkg" SHA256SUMS; do
+            current=$(gh api "$api/releases/$DRAFT_ID")
+            jq -e --arg tag "$tag" --arg sha "$commit" \
+              '.draft and .tag_name == $tag and .target_commitish == $sha' <<<"$current" >/dev/null
+            if ! jq -e --arg file "$file" 'any(.assets[]; .name == $file)' <<<"$current" >/dev/null; then
+              gh release upload "$tag" "$file"
+            fi
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            gh api "$api/releases/$DRAFT_ID" | jq -e --arg file "$file" --arg digest "$digest" \
+              '.draft and any(.assets[]; .name == $file and .state == "uploaded" and .digest == $digest)'
+          done
