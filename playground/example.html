@@ -21,11 +21,27 @@ svg{stroke:currentColor;fill:none;stroke-width:1.7;width:16px;height:16px;stroke
 <style id="patch"></style>
 <script type="module">
 import {traceReflow} from './engine.js'
-// WebKit can defer animation frames inside the clipped preview. Use the
-// visible playground's clock, but measure the layout in this document.
+// Browsers can pause rendering even while the preview is visible. Keep
+// the demo responsive if a frame stalls. The library itself is unchanged.
 if (window.frameElement?.id === 'view') {
- window.requestAnimationFrame = parent.requestAnimationFrame.bind(parent)
- window.cancelAnimationFrame = parent.cancelAnimationFrame.bind(parent)
+ const schedule = window.requestAnimationFrame.bind(window)
+ const cancel = window.cancelAnimationFrame.bind(window)
+ const pending = new Map()
+ window.cancelAnimationFrame = id => {
+  clearTimeout(pending.get(id))
+  pending.delete(id)
+  cancel(id)
+ }
+ window.requestAnimationFrame = callback => {
+  const finish = time => {
+   if (!pending.has(id)) return
+   window.cancelAnimationFrame(id)
+   callback(time)
+  }
+  const id = schedule(finish)
+  pending.set(id, setTimeout(() => finish(performance.now()), 100))
+  return id
+ }
 }
 window.measure=async(kind,patch)=>{
  document.body.className=kind
