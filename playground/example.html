@@ -21,6 +21,12 @@ svg{stroke:currentColor;fill:none;stroke-width:1.7;width:16px;height:16px;stroke
 <style id="patch"></style>
 <script type="module">
 import {traceReflow} from './engine.js'
+// WebKit can defer animation frames inside the clipped preview. Use the
+// visible playground's clock, but measure the layout in this document.
+if (window.frameElement?.id === 'view') {
+ window.requestAnimationFrame = parent.requestAnimationFrame.bind(parent)
+ window.cancelAnimationFrame = parent.cancelAnimationFrame.bind(parent)
+}
 window.measure=async(kind,patch)=>{
  document.body.className=kind
  document.querySelector('#destination').textContent=kind==='text'?'MisurinaLakesideMountainRetreat':'Lake Misurina'

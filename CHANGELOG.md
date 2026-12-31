@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed the playground getting stuck on “Measuring…” when the browser pauses animation frames inside the preview.
 - Fixed ambiguous findings when components reuse the same HTML IDs. Reflow Trace now falls back to a structural selector under the nearest unique ancestor.
 
 ## [0.1.0](https://github.com/mouleeshvishnu/reflow-trace/releases/tag/v0.1.0) — 2026-12-29

@@ -1,9 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
-test("playground reports real measurements and reverses each CSS fix", async ({
-	page,
-}) => {
+async function openPlayground(page: Page) {
 	const origin = "https://playground.invalid";
 	const assets = new Map([
 		["/", ["playground/index.html", "text/html"]],
@@ -23,6 +21,25 @@ test("playground reports real measurements and reverses each CSS fix", async ({
 		});
 	});
 	await page.goto(origin);
+}
+
+test("measures before interaction when the preview frame is throttled", async ({
+	page,
+}) => {
+	// A browser can defer animation frames inside a clipped preview.
+	await page.addInitScript(() => {
+		if (window !== window.top) window.requestAnimationFrame = () => 0;
+	});
+	await openPlayground(page);
+	await expect(page.locator("#pixels")).toHaveText("40 px");
+	await page.getByRole("button", { name: "Apply fix" }).click();
+	await expect(page.locator("#pixels")).toHaveText("0 px");
+});
+
+test("playground reports real measurements and reverses each CSS fix", async ({
+	page,
+}) => {
+	await openPlayground(page);
 	const amount = page.locator("#pixels");
 	const status = page.locator("#status");
 	const toggle = page.locator("#apply");
