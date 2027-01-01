@@ -13,14 +13,28 @@ The page needs 40 extra CSS pixels. Inspect the header for a minimum width or a 
 
 ## Install v0.1.0
 
-Use Node 22 and npm in an ESM project. Download the [package](https://github.com/mouleeshvishnu/reflow-trace/releases/download/v0.1.0/mouleeshvishnu-reflow-trace-0.1.0.tgz) and [SHA256SUMS](https://github.com/mouleeshvishnu/reflow-trace/releases/download/v0.1.0/SHA256SUMS) into the same directory. Verify the archive before installing it.
+In an ESM project with Node 22 or newer, use npm to install the versioned GitHub release directly. No npm account is required.
+
+```sh
+npm install -D --ignore-scripts @playwright/test https://github.com/mouleeshvishnu/reflow-trace/releases/download/v0.1.0/mouleeshvishnu-reflow-trace-0.1.0.tgz
+npx playwright install chromium
+```
+
+Commit `package-lock.json` so that `npm ci` checks the same archive integrity on later installs.
+
+<details>
+<summary>Verify the SHA-256 checksum before installing</summary>
+
+Download the [package](https://github.com/mouleeshvishnu/reflow-trace/releases/download/v0.1.0/mouleeshvishnu-reflow-trace-0.1.0.tgz) and [SHA256SUMS](https://github.com/mouleeshvishnu/reflow-trace/releases/download/v0.1.0/SHA256SUMS) into the same directory. Proceed only if the checksum check prints `OK`.
 
 ```sh
 # Linux. On macOS use shasum -a 256 -c SHA256SUMS
 sha256sum -c SHA256SUMS
-npm install -D @playwright/test ./mouleeshvishnu-reflow-trace-0.1.0.tgz
+npm install -D --ignore-scripts @playwright/test ./mouleeshvishnu-reflow-trace-0.1.0.tgz
 npx playwright install chromium
 ```
+
+</details>
 
 The [release notes](https://github.com/mouleeshvishnu/reflow-trace/releases/tag/v0.1.0) include a standalone example. To build from a checkout instead, run `npm ci` and `npm pack` in the repository and install the resulting archive in your app.
 
